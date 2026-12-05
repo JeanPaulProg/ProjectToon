@@ -3,14 +3,20 @@
 Must not contain playback logic; it talks to player.py through signals/methods.
 """
 
-from PySide6.QtWidgets import QLabel, QWidget
+from PySide6.QtWidgets import QHBoxLayout, QPushButton, QVBoxLayout, QWidget
 
 
 class MainWindow(QWidget):
     def __init__(self) -> None:
         super().__init__()
+        self.top_row = QHBoxLayout()
+        self.main_layout = QVBoxLayout(self)
         self.setWindowTitle("Toon Player")
-        # Temporary placeholder so the app starts. Replace it in MVP step 1.
-        QLabel("Toon Player", self)
-        # TODO(human): MVP step 1 — frameless window with every widget placed
-        # (see docs/DISENO.md, "Distribución de la ventana").
+        self.open_button = QPushButton("Abrir")
+        self.minimize_button = QPushButton("-")
+        self.close_button = QPushButton("x")
+        self.top_row.addWidget(self.open_button)
+        self.top_row.addStretch()
+        self.top_row.addWidget(self.minimize_button)
+        self.top_row.addWidget(self.close_button)
+        self.main_layout.addLayout(self.top_row)
