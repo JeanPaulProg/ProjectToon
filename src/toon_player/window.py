@@ -24,6 +24,7 @@ class MainWindow(QWidget):
         self.close_column = QVBoxLayout()
         self.mid_row = QHBoxLayout()
         self.main_layout = QVBoxLayout(self)
+        self.setWindowFlag(Qt.WindowType.FramelessWindowHint)
         self.setWindowTitle("Toon Player")
         # Buttons to close and minimize
         self.open_button = QPushButton("Abrir")
