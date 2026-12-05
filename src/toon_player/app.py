@@ -9,6 +9,7 @@ from toon_player.window import MainWindow
 
 def main() -> None:
     app = QApplication(sys.argv)
+    app.setDesktopFileName("proyecto-toon")
     window = MainWindow()
     window.show()
     sys.exit(app.exec())
