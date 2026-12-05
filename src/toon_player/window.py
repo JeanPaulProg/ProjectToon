@@ -48,6 +48,10 @@ class MainWindow(QWidget):
         self.elapsed_label = QLabel("0:00")
         self.duration_label = QLabel("0:00")
 
+        # Connections
+        self.close_button.clicked.connect(self.close)
+        self.minimize_button.clicked.connect(self.showMinimized)
+
         # Add Widgets to row
         self.mid_row.addLayout(self.volume_column)
         self.volume_column.addWidget(self.volume_slider)
