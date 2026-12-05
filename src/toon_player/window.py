@@ -18,6 +18,8 @@ class MainWindow(QWidget):
     def __init__(self) -> None:
         super().__init__()
         self.top_row = QHBoxLayout()
+        self.progress_row = QHBoxLayout()
+        self.control_row = QHBoxLayout()
         self.volume_column = QVBoxLayout()
         self.close_column = QVBoxLayout()
         self.mid_row = QHBoxLayout()
@@ -29,12 +31,22 @@ class MainWindow(QWidget):
         self.close_button = QPushButton("x")
         self.panel_button = QPushButton(">")
         self.panel_button.setCheckable(True)
-        # Slider (mute and slider)
+        self.play_button = QPushButton(">")
+        self.next_button = QPushButton(">>")
+        self.previous_button = QPushButton("<<")
+
+        # Slider (mute, slider)
         self.volume_slider = QSlider(Qt.Orientation.Vertical)
+        self.progress_slider = QSlider(Qt.Orientation.Horizontal)
         self.mute_button = QPushButton("mute")
+
         # Labels
         self.cover_label = QLabel("Cover")
         self.avatar_label = QLabel("Avatar")
+        self.song_label = QLabel("Sin Canción")
+        self.elapsed_label = QLabel("0:00")
+        self.duration_label = QLabel("0:00")
+
         # Add Widgets to row
         self.mid_row.addLayout(self.volume_column)
         self.volume_column.addWidget(self.volume_slider)
@@ -49,3 +61,12 @@ class MainWindow(QWidget):
         self.top_row.addLayout(self.close_column)
         self.main_layout.addLayout(self.top_row)
         self.main_layout.addLayout(self.mid_row)
+        self.main_layout.addWidget(self.song_label)
+        self.progress_row.addWidget(self.elapsed_label)
+        self.progress_row.addWidget(self.progress_slider)
+        self.progress_row.addWidget(self.duration_label)
+        self.control_row.addWidget(self.previous_button)
+        self.control_row.addWidget(self.play_button)
+        self.control_row.addWidget(self.next_button)
+        self.main_layout.addLayout(self.progress_row)
+        self.main_layout.addLayout(self.control_row)
