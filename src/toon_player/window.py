@@ -4,6 +4,7 @@ Must not contain playback logic; it talks to player.py through signals/methods.
 """
 
 from PySide6.QtCore import Qt
+from PySide6.QtGui import QMouseEvent
 from PySide6.QtWidgets import (
     QHBoxLayout,
     QLabel,
@@ -75,3 +76,7 @@ class MainWindow(QWidget):
         self.control_row.addWidget(self.next_button)
         self.main_layout.addLayout(self.progress_row)
         self.main_layout.addLayout(self.control_row)
+
+    def mousePressEvent(self, event: QMouseEvent) -> None:
+        if event.button() == Qt.MouseButton.LeftButton:
+            self.windowHandle().startSystemMove()
