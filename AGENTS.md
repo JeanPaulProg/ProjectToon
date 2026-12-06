@@ -13,7 +13,7 @@ Sigue también la metodología del workspace (`../../AGENTS.md`). Diseño detall
 ## Etapas (no saltarse ninguna)
 
 1. **Boceto**: dónde va cada cosa y qué hace. ✅
-2. **Que funcione**: prototipo con widgets por defecto, sin estilos. ← etapa actual (MVP pasos 1–2 hechos; paso 3 a medias: falta el botón «Abrir»)
+2. **Que funcione**: prototipo con widgets por defecto, sin estilos. ← etapa actual (MVP pasos 1–3 hechos; sigue el paso 4)
 3. **Que se vea bonito**: diseño propio, íconos, estética años 30, avatar.
 
 **No proponer estilos, QSS ni animaciones hasta terminar la etapa 2.**
