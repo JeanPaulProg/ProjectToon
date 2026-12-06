@@ -3,9 +3,12 @@
 Must not contain playback logic; it talks to player.py through signals/methods.
 """
 
+from pathlib import Path
+
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QMouseEvent
 from PySide6.QtWidgets import (
+    QFileDialog,
     QHBoxLayout,
     QLabel,
     QPushButton,
@@ -13,6 +16,8 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
     QWidget,
 )
+
+from toon_player.player import find_audio_files
 
 
 class MainWindow(QWidget):
@@ -45,13 +50,14 @@ class MainWindow(QWidget):
         # Labels
         self.cover_label = QLabel("Cover")
         self.avatar_label = QLabel("Avatar")
-        self.song_label = QLabel("Sin Canción")
+        self.song_label = QLabel("Sin canción")
         self.elapsed_label = QLabel("0:00")
         self.duration_label = QLabel("0:00")
 
         # Connections
         self.close_button.clicked.connect(self.close)
         self.minimize_button.clicked.connect(self.showMinimized)
+        self.open_button.clicked.connect(self.open_folder)
 
         # Add Widgets to row
         self.mid_row.addLayout(self.volume_column)
@@ -80,3 +86,16 @@ class MainWindow(QWidget):
     def mousePressEvent(self, event: QMouseEvent) -> None:
         if event.button() == Qt.MouseButton.LeftButton:
             self.windowHandle().startSystemMove()
+
+    def open_folder(self) -> None:
+        folder = QFileDialog.getExistingDirectory(self, "Elige una carpeta")
+        if not folder:
+            return
+        songs = find_audio_files(Path(folder))
+        count = len(songs)
+        if count > 1:
+            self.song_label.setText(f"{count} canciones")
+        elif count == 1:
+            self.song_label.setText(f"{count} canción")
+        else:
+            self.song_label.setText("No tienes canciones")
