@@ -17,13 +17,14 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from toon_player.player import find_audio_files
+from toon_player.player import Player, find_audio_files
 
 
 class MainWindow(QWidget):
     def __init__(self) -> None:
         super().__init__()
         self.top_row = QHBoxLayout()
+        self.player = Player()
         self.progress_row = QHBoxLayout()
         self.control_row = QHBoxLayout()
         self.volume_column = QVBoxLayout()
@@ -39,6 +40,7 @@ class MainWindow(QWidget):
         self.panel_button = QPushButton(">")
         self.panel_button.setCheckable(True)
         self.play_button = QPushButton(">")
+        self.play_button.setEnabled(False)
         self.next_button = QPushButton(">>")
         self.previous_button = QPushButton("<<")
 
@@ -58,6 +60,7 @@ class MainWindow(QWidget):
         self.close_button.clicked.connect(self.close)
         self.minimize_button.clicked.connect(self.showMinimized)
         self.open_button.clicked.connect(self.open_folder)
+        self.play_button.clicked.connect(self.toggle_play)
 
         # Add Widgets to row
         self.mid_row.addLayout(self.volume_column)
@@ -99,3 +102,13 @@ class MainWindow(QWidget):
             self.song_label.setText(f"{count} canción")
         else:
             self.song_label.setText("No tienes canciones")
+
+        self.player.load(songs)
+        self.play_button.setEnabled(bool(songs))
+
+    def toggle_play(self) -> None:
+        self.player.toggle_play()
+        if self.player.is_playing():
+            self.play_button.setText("||")
+        else:
+            self.play_button.setText(">")
