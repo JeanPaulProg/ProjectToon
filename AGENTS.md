@@ -28,7 +28,7 @@ Python ≥ 3.12 · PySide6 (QtWidgets, QtMultimedia) · uv · Ruff · pytest. M�
 uv sync                     # crea .venv e instala PySide6 (requiere aprobación; descarga grande)
 uv run proyecto-toon        # abre el reproductor
 uv run pytest
-uv run ruff check; and uv run ruff format
+uv run ruff format; and uv run ruff check --fix
 ```
 
 ## Arquitectura
