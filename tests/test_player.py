@@ -13,3 +13,12 @@ def test_find_audio_files_filters_and_sorts(tmp_path):
 
     # 3. Comprobar: solo los audios, ordenados
     assert result == [tmp_path / "a.FLAC", tmp_path / "b.mp3"]
+
+
+def test_find_audio_files_ignores_folder_with_audio_extension(tmp_path):
+    (tmp_path / "album.mp3").mkdir()
+    (tmp_path / "song.mp3").touch()
+
+    result = find_audio_files(tmp_path)
+
+    assert result == [tmp_path / "song.mp3"]
