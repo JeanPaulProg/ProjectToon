@@ -17,7 +17,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from toon_player.player import Player, find_audio_files
+from toon_player.player import Player, find_audio_files, format_time
 
 
 class MainWindow(QWidget):
@@ -61,6 +61,10 @@ class MainWindow(QWidget):
         self.minimize_button.clicked.connect(self.showMinimized)
         self.open_button.clicked.connect(self.open_folder)
         self.play_button.clicked.connect(self.toggle_play)
+        self.player.media_player.durationChanged.connect(self.update_duration)
+        self.player.media_player.positionChanged.connect(self.update_position)
+        self.progress_slider.sliderReleased.connect(self.seek_to_slider)
+        self.player.media_player.playbackStateChanged.connect(self.update_play_button)
 
         # Add Widgets to row
         self.mid_row.addLayout(self.volume_column)
@@ -95,11 +99,8 @@ class MainWindow(QWidget):
         if not folder:
             return
         songs = find_audio_files(Path(folder))
-        count = len(songs)
-        if count > 1:
-            self.song_label.setText(f"{count} canciones")
-        elif count == 1:
-            self.song_label.setText(f"{count} canción")
+        if songs:
+            self.song_label.setText(songs[0].stem)
         else:
             self.song_label.setText("No tienes canciones")
 
@@ -108,6 +109,20 @@ class MainWindow(QWidget):
 
     def toggle_play(self) -> None:
         self.player.toggle_play()
+
+    def update_duration(self, duration: int) -> None:
+        self.duration_label.setText(format_time(duration))
+        self.progress_slider.setRange(0, duration)
+
+    def update_position(self, position: int) -> None:
+        if not self.progress_slider.isSliderDown():
+            self.elapsed_label.setText(format_time(position))
+            self.progress_slider.setValue(position)
+
+    def seek_to_slider(self) -> None:
+        self.player.seek(self.progress_slider.value())
+
+    def update_play_button(self) -> None:
         if self.player.is_playing():
             self.play_button.setText("||")
         else:

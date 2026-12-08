@@ -22,6 +22,14 @@ def find_audio_files(folder: Path) -> list[Path]:
     return sorted(songs)
 
 
+def format_time(ms: int) -> str:
+    """Convert milliseconds to 'm:ss' text."""
+    total_seconds = ms // 1000
+    minutes = total_seconds // 60
+    seconds = total_seconds % 60
+    return f"{minutes}:{seconds:02d}"
+
+
 class Player:
     def __init__(self) -> None:
         self.media_player = QMediaPlayer()
@@ -48,3 +56,6 @@ class Player:
         return (
             self.media_player.playbackState() == QMediaPlayer.PlaybackState.PlayingState
         )
+
+    def seek(self, position: int) -> None:
+        self.media_player.setPosition(position)
