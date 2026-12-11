@@ -5,6 +5,7 @@ from toon_player.player import (
     format_time,
     next_index,
     previous_index,
+    slider_to_volume,
 )
 
 
@@ -69,3 +70,15 @@ def test_next_index(current, count, expected):
 )
 def test_previous_index(current, expected):
     assert previous_index(current) == expected
+
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        (0, 0.0),  # silent
+        (50, 0.5),
+        (100, 1.0),  # full volume
+    ],
+)
+def test_slider_to_volume(value, expected):
+    assert slider_to_volume(value) == expected

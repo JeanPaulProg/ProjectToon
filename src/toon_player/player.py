@@ -45,6 +45,11 @@ def previous_index(current: int) -> int:
     return 0
 
 
+def slider_to_volume(value: int) -> float:
+    """Convert a 0-100 slider value to a 0.0-1.0 volume."""
+    return value / 100
+
+
 class Player:
     def __init__(self) -> None:
         self.media_player = QMediaPlayer()
@@ -97,3 +102,12 @@ class Player:
     def _status_media(self, status: QMediaPlayer.MediaStatus) -> None:
         if status == QMediaPlayer.MediaStatus.EndOfMedia:
             self.next()
+
+    def set_volume(self, value: int) -> None:
+        self.audio_output.setVolume(slider_to_volume(value))
+
+    def toggle_mute(self) -> None:
+        if not self.audio_output.isMuted():
+            self.audio_output.setMuted(True)
+        else:
+            self.audio_output.setMuted(False)

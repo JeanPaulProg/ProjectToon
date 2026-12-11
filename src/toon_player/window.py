@@ -46,6 +46,8 @@ class MainWindow(QWidget):
 
         # Slider (mute, slider)
         self.volume_slider = QSlider(Qt.Orientation.Vertical)
+        self.volume_slider.setRange(0, 100)
+        self.volume_slider.setValue(100)
         self.progress_slider = QSlider(Qt.Orientation.Horizontal)
         self.mute_button = QPushButton("mute")
 
@@ -68,6 +70,9 @@ class MainWindow(QWidget):
         self.next_button.clicked.connect(self.next_song)
         self.previous_button.clicked.connect(self.previous_song)
         self.player.media_player.sourceChanged.connect(self.update_song_label)
+        self.volume_slider.valueChanged.connect(self.player.set_volume)
+        self.mute_button.clicked.connect(self.player.toggle_mute)
+        self.player.audio_output.mutedChanged.connect(self.update_mute_button)
 
         # Add Widgets to row
         self.mid_row.addLayout(self.volume_column)
@@ -139,3 +144,9 @@ class MainWindow(QWidget):
             self.play_button.setText("||")
         else:
             self.play_button.setText(">")
+
+    def update_mute_button(self, muted: bool) -> None:
+        if muted:
+            self.mute_button.setText("unmute")
+        else:
+            self.mute_button.setText("mute")
