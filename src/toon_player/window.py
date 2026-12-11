@@ -5,7 +5,7 @@ Must not contain playback logic; it talks to player.py through signals/methods.
 
 from pathlib import Path
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, QUrl
 from PySide6.QtGui import QMouseEvent
 from PySide6.QtWidgets import (
     QFileDialog,
@@ -65,6 +65,9 @@ class MainWindow(QWidget):
         self.player.media_player.positionChanged.connect(self.update_position)
         self.progress_slider.sliderReleased.connect(self.seek_to_slider)
         self.player.media_player.playbackStateChanged.connect(self.update_play_button)
+        self.next_button.clicked.connect(self.next_song)
+        self.previous_button.clicked.connect(self.previous_song)
+        self.player.media_player.sourceChanged.connect(self.update_song_label)
 
         # Add Widgets to row
         self.mid_row.addLayout(self.volume_column)
@@ -109,6 +112,15 @@ class MainWindow(QWidget):
 
     def toggle_play(self) -> None:
         self.player.toggle_play()
+
+    def next_song(self) -> None:
+        self.player.next()
+
+    def previous_song(self) -> None:
+        self.player.previous()
+
+    def update_song_label(self, source: QUrl) -> None:
+        self.song_label.setText(Path(source.toLocalFile()).stem)
 
     def update_duration(self, duration: int) -> None:
         self.duration_label.setText(format_time(duration))

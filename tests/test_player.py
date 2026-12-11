@@ -1,6 +1,11 @@
 import pytest
 
-from toon_player.player import find_audio_files, format_time
+from toon_player.player import (
+    find_audio_files,
+    format_time,
+    next_index,
+    previous_index,
+)
 
 
 def test_find_audio_files_filters_and_sorts(tmp_path):
@@ -38,3 +43,29 @@ def test_find_audio_files_ignores_folder_with_audio_extension(tmp_path):
 )
 def test_format_time(ms, expected):
     assert format_time(ms) == expected
+
+
+@pytest.mark.parametrize(
+    ("current", "count", "expected"),
+    [
+        (0, 3, 1),
+        (1, 3, 2),
+        (2, 3, None),  # last song: there is no next one
+        (0, 1, None),  # a single song
+        (0, 0, None),  # empty list
+    ],
+)
+def test_next_index(current, count, expected):
+    assert next_index(current, count) == expected
+
+
+@pytest.mark.parametrize(
+    ("current", "expected"),
+    [
+        (2, 1),
+        (1, 0),
+        (0, 0),  # first song: stays on the first one
+    ],
+)
+def test_previous_index(current, expected):
+    assert previous_index(current) == expected

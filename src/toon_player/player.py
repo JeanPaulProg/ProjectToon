@@ -30,6 +30,21 @@ def format_time(ms: int) -> str:
     return f"{minutes}:{seconds:02d}"
 
 
+def next_index(current: int, count: int) -> int | None:
+    """Return the index after current, or None if current is the last one."""
+    if current < count - 1:
+        return current + 1
+    return None
+
+
+def previous_index(current: int) -> int:
+    """Return the index before current, or 0 if current is the first one."""
+    previous = current - 1
+    if previous >= 0:
+        return previous
+    return 0
+
+
 class Player:
     def __init__(self) -> None:
         self.media_player = QMediaPlayer()
@@ -37,14 +52,18 @@ class Player:
         self.media_player.setAudioOutput(self.audio_output)
         self.songs = []
         self.current_index = 0
+        self.media_player.mediaStatusChanged.connect(self._status_media)
+
+    def _set_song(self, index: int) -> None:
+        song = QUrl.fromLocalFile(str(self.songs[index]))
+        self.media_player.setSource(song)
 
     def load(self, songs: list[Path]) -> None:
         self.songs = songs
         self.current_index = 0
 
         if self.songs:
-            song = QUrl.fromLocalFile(str(self.songs[0]))
-            self.media_player.setSource(song)
+            self._set_song(self.current_index)
 
     def toggle_play(self) -> None:
         if self.is_playing():
@@ -59,3 +78,22 @@ class Player:
 
     def seek(self, position: int) -> None:
         self.media_player.setPosition(position)
+
+    def play_index(self, index: int) -> None:
+        self.current_index = index
+        self._set_song(self.current_index)
+        self.media_player.play()
+
+    def next(self) -> None:
+        index = next_index(self.current_index, len(self.songs))
+        if index is not None:
+            self.play_index(index)
+
+    def previous(self) -> None:
+        index = previous_index(self.current_index)
+        if self.songs:
+            self.play_index(index)
+
+    def _status_media(self, status: QMediaPlayer.MediaStatus) -> None:
+        if status == QMediaPlayer.MediaStatus.EndOfMedia:
+            self.next()
