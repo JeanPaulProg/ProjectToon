@@ -107,12 +107,11 @@ class MainWindow(QWidget):
         if not folder:
             return
         songs = find_audio_files(Path(folder))
+        self.player.load(songs)
         if songs:
             self.song_label.setText(songs[0].stem)
         else:
             self.song_label.setText("No tienes canciones")
-
-        self.player.load(songs)
         self.play_button.setEnabled(bool(songs))
 
     def toggle_play(self) -> None:

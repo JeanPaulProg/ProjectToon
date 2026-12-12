@@ -69,6 +69,8 @@ class Player:
 
         if self.songs:
             self._set_song(self.current_index)
+        else:
+            self.media_player.setSource(QUrl())
 
     def toggle_play(self) -> None:
         if self.is_playing():
