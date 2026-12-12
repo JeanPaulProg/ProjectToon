@@ -11,6 +11,8 @@ from PySide6.QtWidgets import (
     QFileDialog,
     QHBoxLayout,
     QLabel,
+    QLayout,
+    QListWidget,
     QPushButton,
     QSlider,
     QVBoxLayout,
@@ -30,7 +32,11 @@ class MainWindow(QWidget):
         self.volume_column = QVBoxLayout()
         self.close_column = QVBoxLayout()
         self.mid_row = QHBoxLayout()
-        self.main_layout = QVBoxLayout(self)
+        self.root_layout = QHBoxLayout(self)
+        self.root_layout.setSizeConstraint(QLayout.SizeConstraint.SetFixedSize)
+        self.main_layout = QVBoxLayout()
+        self.song_list = QListWidget()
+        self.song_list.setVisible(False)
         self.setWindowFlag(Qt.WindowType.FramelessWindowHint)
         self.setWindowTitle("Toon Player")
         # Buttons to close and minimize
@@ -73,6 +79,8 @@ class MainWindow(QWidget):
         self.volume_slider.valueChanged.connect(self.player.set_volume)
         self.mute_button.clicked.connect(self.player.toggle_mute)
         self.player.audio_output.mutedChanged.connect(self.update_mute_button)
+        self.panel_button.toggled.connect(self.toggle_panel)
+        self.song_list.itemDoubleClicked.connect(self.play_selected_song)
 
         # Add Widgets to row
         self.mid_row.addLayout(self.volume_column)
@@ -97,6 +105,8 @@ class MainWindow(QWidget):
         self.control_row.addWidget(self.next_button)
         self.main_layout.addLayout(self.progress_row)
         self.main_layout.addLayout(self.control_row)
+        self.root_layout.addLayout(self.main_layout)
+        self.root_layout.addWidget(self.song_list)
 
     def mousePressEvent(self, event: QMouseEvent) -> None:
         if event.button() == Qt.MouseButton.LeftButton:
@@ -107,9 +117,13 @@ class MainWindow(QWidget):
         if not folder:
             return
         songs = find_audio_files(Path(folder))
+        self.song_list.clear()
+        for song in songs:
+            self.song_list.addItem(song.stem)
         self.player.load(songs)
         if songs:
             self.song_label.setText(songs[0].stem)
+            self.song_list.setCurrentRow(self.player.current_index)
         else:
             self.song_label.setText("No tienes canciones")
         self.play_button.setEnabled(bool(songs))
@@ -125,6 +139,7 @@ class MainWindow(QWidget):
 
     def update_song_label(self, source: QUrl) -> None:
         self.song_label.setText(Path(source.toLocalFile()).stem)
+        self.song_list.setCurrentRow(self.player.current_index)
 
     def update_duration(self, duration: int) -> None:
         self.duration_label.setText(format_time(duration))
@@ -149,3 +164,13 @@ class MainWindow(QWidget):
             self.mute_button.setText("unmute")
         else:
             self.mute_button.setText("mute")
+
+    def toggle_panel(self, opened: bool) -> None:
+        self.song_list.setVisible(opened)
+        if opened:
+            self.panel_button.setText("<")
+        else:
+            self.panel_button.setText(">")
+
+    def play_selected_song(self) -> None:
+        self.player.play_index(self.song_list.currentRow())
