@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Toon Player
+Comment=Mini music player with a 1930s cartoon look
+Comment[es]=Mini reproductor de música con estilo de caricatura de los años 30
+Exec=toon-player
+Icon=proyecto-toon
+Terminal=false
+Categories=AudioVideo;Audio;Player;
+StartupWMClass=proyecto-toon

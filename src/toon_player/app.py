@@ -3,7 +3,7 @@
 import sys
 from pathlib import Path
 
-from PySide6.QtGui import QFontDatabase
+from PySide6.QtGui import QFontDatabase, QIcon
 from PySide6.QtWidgets import QApplication
 
 from toon_player.widgets import ASSETS
@@ -23,6 +23,7 @@ def main() -> None:
     app.setOrganizationName("ToonPlayer")
     app.setApplicationName("ToonPlayer")
     app.setDesktopFileName("proyecto-toon")
+    app.setWindowIcon(QIcon(str(ASSETS / "icon.svg")))
     apply_style(app)
     window = MainWindow()
     window.show()

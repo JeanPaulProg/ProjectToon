@@ -1,0 +1,98 @@
+name: Build
+
+# Runs when asked from the Actions tab, or when a version tag is pushed
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+env:
+  UV_PYTHON: "3.14"
+  QT_QPA_PLATFORM: offscreen
+
+jobs:
+  linux:
+    # The oldest one available: the app opens on this version of Linux or newer
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+
+      - name: Install the system libraries Qt needs
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libasound2 libdbus-1-3 libegl1 libfontconfig1 libgl1 libpulse0 \
+            libwayland-client0 libwayland-cursor0 libwayland-egl1 \
+            libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 \
+            libxcb-randr0 libxcb-render-util0 libxcb-shape0 libxcb-xinerama0 \
+            libxcb-xkb1 libxkbcommon-x11-0
+
+      - run: uv sync --locked
+      - run: uv run ruff check
+      - run: uv run pytest
+      - run: uv run pyinstaller packaging/toon-player.spec --noconfirm
+
+      - name: Check that the packaged app starts
+        run: |
+          status=0
+          timeout 10 dist/toon-player/toon-player || status=$?
+          test "$status" -eq 124  # still open when the time ran out
+
+      - name: Build the AppImage
+        run: |
+          base=https://github.com/AppImage
+          curl -fsSL -o appimagetool "$base/appimagetool/releases/download/1.9.1/appimagetool-x86_64.AppImage"
+          curl -fsSL -o runtime "$base/type2-runtime/releases/download/20251108/runtime-x86_64"
+          sha256sum --check <<'SUMS'
+          ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0  appimagetool
+          2fca8b443c92510f1483a883f60061ad09b46b978b2631c807cd873a47ec260d  runtime
+          SUMS
+          chmod +x appimagetool
+          packaging/linux/build-appimage.sh "$(uv version --short)" appimagetool runtime
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: toon-player-linux
+          path: dist/*.AppImage
+          if-no-files-found: error
+          retention-days: 7
+
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+
+      - run: uv sync --locked
+      - run: uv run pytest
+      - run: uv run pyinstaller packaging/toon-player.spec --noconfirm
+
+      - name: Check that the packaged app starts
+        run: |
+          $app = Start-Process dist\toon-player\toon-player.exe -PassThru
+          Start-Sleep -Seconds 10
+          if ($app.HasExited) { throw "The app closed with code $($app.ExitCode)" }
+          Stop-Process -Id $app.Id
+
+      - name: Build the installer
+        run: |
+          $version = uv version --short
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DAppVersion=$version" packaging\windows\installer.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: toon-player-windows
+          path: dist/*-setup.exe
+          if-no-files-found: error
+          retention-days: 7
