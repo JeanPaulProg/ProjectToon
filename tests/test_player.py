@@ -1,6 +1,7 @@
 import pytest
 
 from toon_player.player import (
+    click_to_position,
     find_audio_files,
     format_time,
     next_index,
@@ -82,3 +83,18 @@ def test_previous_index(current, expected):
 )
 def test_slider_to_volume(value, expected):
     assert slider_to_volume(value) == expected
+
+
+@pytest.mark.parametrize(
+    ("x", "duration", "expected"),
+    [
+        (0, 60_000, 0),
+        (50, 60_000, 15_000),
+        (200, 60_000, 60_000),
+        (-5, 60_000, 0),
+        (250, 60_000, 60_000),
+        (50, 0, 0),
+    ],
+)
+def test_click_to_position(x, duration, expected):
+    assert click_to_position(x, 200, duration) == expected

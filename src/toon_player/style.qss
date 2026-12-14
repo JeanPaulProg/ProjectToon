@@ -1,0 +1,111 @@
+/* Colors come from docs/toon-player.gpl.
+   Selectors use #objectName (set in window.py) so the folder dialog, which
+   inherits this stylesheet, keeps its normal look. */
+
+MainWindow {
+    font-family: "FantasqueSansM Nerd Font Mono", monospace;
+    font-weight: bold;
+}
+
+#song_label, #playlist_title, #playlist_count {
+    color: #ead9b5;
+    font-family: "FantasqueSansM Nerd Font Mono", monospace;
+    font-weight: bold;
+}
+
+#song_label { font-size: 15px; }
+#playlist_title { font-size: 20px; letter-spacing: 2px; }
+#playlist_count { font-size: 13px; }
+
+#elapsed_label, #duration_label {
+    color: #2a1d14;
+    font-family: "FantasqueSansM Nerd Font Mono", monospace;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+#playlist_header, #playlist_state {
+    color: #5e412c;
+    font-family: "FantasqueSansM Nerd Font Mono", monospace;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+/* Progress */
+#progress_slider::groove:horizontal {
+    height: 6px;
+    background: #4a3222;
+    border: 2px solid #2a1d14;
+    border-radius: 5px;
+}
+#progress_slider::sub-page:horizontal {
+    background: #b5834a;
+    border: 2px solid #2a1d14;
+    border-radius: 5px;
+}
+#progress_slider::handle:horizontal {
+    width: 12px;
+    height: 12px;
+    margin: -6px 0;
+    background: #b5834a;
+    border: 3px solid #2a1d14;
+    border-radius: 8px;
+}
+
+/* Volume */
+#volume_slider::groove:vertical {
+    width: 10px;
+    background: #5e412c;
+    border: 2px solid #2a1d14;
+    border-radius: 7px;
+}
+#volume_slider::add-page:vertical {
+    background: #b5834a;
+    border: 2px solid #2a1d14;
+    border-radius: 7px;
+}
+#volume_slider::handle:vertical {
+    width: 14px;
+    height: 14px;
+    margin: 0 -5px;
+    background: #ead9b5;
+    border: 3px solid #2a1d14;
+    border-radius: 9px;
+}
+#progress_slider::handle:hover, #volume_slider::handle:hover,
+#progress_slider::handle:focus, #volume_slider::handle:focus {
+    background: #f6ecd2;
+}
+
+/* Playlist */
+#song_list {
+    background: transparent;
+    border: none;
+    outline: none;
+    font-family: "FantasqueSansM Nerd Font Mono", monospace;
+    font-weight: bold;
+}
+/* By container, not by #song_list: the bar is styled before the list is named */
+SvgPicture QScrollBar:vertical {
+    border: none;
+    width: 8px;
+    background: transparent;
+}
+SvgPicture QScrollBar::handle:vertical {
+    min-height: 24px;
+    background: #5e412c;
+    border-radius: 4px;
+}
+SvgPicture QScrollBar::add-line:vertical, SvgPicture QScrollBar::sub-line:vertical {
+    height: 0;
+}
+SvgPicture QScrollBar::add-page:vertical, SvgPicture QScrollBar::sub-page:vertical {
+    background: transparent;
+}
+
+QToolTip {
+    color: #2a1d14;
+    background: #f6ecd2;
+    border: 2px solid #2a1d14;
+    padding: 3px;
+}

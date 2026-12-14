@@ -50,6 +50,16 @@ def slider_to_volume(value: int) -> float:
     return value / 100
 
 
+def click_to_position(x: int, width: int, duration: int) -> int:
+    """Convert a click at pixel x of a bar to a position in milliseconds."""
+    if x > width:
+        return duration
+    elif x < 0:
+        return 0
+    position = (x * duration) // width
+    return position
+
+
 class Player:
     def __init__(self) -> None:
         self.media_player = QMediaPlayer()
