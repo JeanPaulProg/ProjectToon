@@ -7,16 +7,18 @@ Sigue también la metodología del workspace (`../../AGENTS.md`). Diseño detall
 ## Cómo ayudar en este proyecto
 
 - Mentor senior: primero planear y explicar, luego guiar. **El usuario escribe el código**; dar pasos, explicaciones, pistas y fragmentos cortos solo si los pide o se atasca.
+- **Excepción: el diseño lo hace el asistente** (QSS, `widgets.py`, SVG, colocación). Al usuario no le interesa aprender diseño; él opina y pide cambios. La lógica sigue siendo suya.
 - **Una función a la vez**; cada avance pequeño termina con una propuesta de commit (Conventional Commits, inglés).
 - Revisar el código, señalar errores y explicar el porqué.
 
 ## Etapas (no saltarse ninguna)
 
 1. **Boceto**: dónde va cada cosa y qué hace. ✅
-2. **Que funcione**: prototipo con widgets por defecto, sin estilos. ← etapa actual (MVP pasos 1–4 hechos; sigue el paso 5)
-3. **Que se vea bonito**: diseño propio, íconos, estética años 30, avatar.
+2. **Que funcione**: prototipo con widgets por defecto, sin estilos. ✅
+3. **Que se vea bonito**: diseño propio, íconos, estética años 30. ← etapa actual (v1.0, sin avatar)
+4. **Avatar animado**: v1.1, después de publicar la v1.0.
 
-**No proponer estilos, QSS ni animaciones hasta terminar la etapa 2.**
+**No proponer el avatar ni otras funciones de la v1.1 hasta publicar la v1.0.**
 
 ## Stack
 
@@ -36,9 +38,12 @@ uv run ruff format; and uv run ruff check --fix
 ```text
 src/toon_player/
 ├── app.py      # entry point: QApplication + MainWindow
-├── window.py   # lo que se ve: ventana sin bordes y widgets
+├── window.py   # lo que se ve: ventana sin bordes, colocación y slots
+├── widgets.py  # piezas dibujadas a medida (botones, pantalla, filas de la lista)
+├── style.qss   # colores y fuentes de textos, sliders y lista
+├── assets/     # SVG, íconos y fuente que usa la app
 └── player.py   # lo que hace: QMediaPlayer, lista, siguiente/anterior
-assets/         # imágenes (carátula por defecto, íconos, avatar)
+assets/         # referencias de diseño (no entran en el paquete)
 tests/
 ```
 

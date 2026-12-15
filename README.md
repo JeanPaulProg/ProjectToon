@@ -1,10 +1,10 @@
 # Toon Player
 
-A mini music player inspired by classic desktop players, built with Python and PySide6. The final look will be a 1930s "rubber hose" cartoon style with an original animated avatar.
+A mini music player inspired by classic desktop players, built with Python and PySide6. The look is inspired by 1930s cartoons and vintage TV sets.
 
-> Work in progress — currently in the sketch stage.
+> Work in progress — the player works; the custom design for v1.0 is in progress.
 
-## Features (planned MVP)
+## Features
 
 - Frameless, compact window that can be dragged, minimized and closed
 - Load a folder of audio files as a playlist
@@ -38,7 +38,7 @@ uv run pytest
 
 ## Roadmap
 
-- [ ] Working prototype with default widgets
-- [ ] Custom 1930s-style design and icons
-- [ ] Animated avatar that reacts to playback
-- [ ] Cover art, shuffle, playlists, search
+- [x] Working prototype with default widgets
+- [ ] v1.0: custom 1930s-style design and icons
+- [ ] v1.1: original animated avatar that reacts to playback
+- [ ] Later: cover art, shuffle, playlists, search

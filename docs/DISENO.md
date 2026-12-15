@@ -4,6 +4,8 @@ Documento interno (español). Migrado del `CLAUDE.md` original del proyecto el 2
 
 ## Distribución de la ventana (boceto V2 + decisiones)
 
+Aspecto final: `mockup-v1.png` (el personaje del mockup es de la v1.1). Paleta: `toon-player.gpl`.
+
 Ventana **sin bordes** (`Qt.FramelessWindowHint`), más ancha que alta.
 
 ```text
@@ -12,8 +14,7 @@ QVBoxLayout (ventana)
 │                                       debajo de cerrar: [botón panel ›]
 ├── QHBoxLayout
 │   ├── QVBoxLayout → [QSlider vertical volumen] [🔈 silenciar]
-│   ├── QLabel      → carátula (cuadrada)
-│   └── QLabel      → avatar (recuadro reservado, sin función por ahora)
+│   └── QLabel      → pantalla (v1.0: ilustración fija; v1.1: avatar)
 ├── QLabel       → nombre de la canción
 ├── QHBoxLayout  → [0:00] [QSlider progreso] [3:45]
 └── QHBoxLayout  → [anterior] [PLAY/PAUSA grande y redondo] [siguiente]
@@ -26,8 +27,7 @@ QVBoxLayout (ventana)
 | Franja superior | Zona para arrastrar la ventana |
 | Volumen | Slider vertical 0–100 |
 | Parlante | Clic: silenciar / quitar silencio |
-| Carátula | Imagen de la canción o la de "Sin canción" |
-| Avatar | Reservado (etapa 3) |
+| Pantalla | v1.0: ilustración fija. v1.1: avatar animado en el mismo hueco |
 | Nombre | Título de la canción actual |
 | Tiempos | Transcurrido y duración total |
 | Barra de progreso | Avanza sola; se arrastra para adelantar o retroceder |
@@ -43,7 +43,7 @@ QVBoxLayout (ventana)
 
 ## Comportamiento decidido
 
-- Al abrir sin música: carátula básica con el texto "Sin canción" y botones de reproducción desactivados. (Etapa 3: póster estilo años 30.)
+- Al abrir sin música: ilustración fija en la pantalla, texto "Sin canción" y botones de reproducción desactivados.
 - Al terminar una canción: pasa sola a la siguiente.
 - Al terminar la última: se pausa y espera una nueva lista.
 
@@ -58,21 +58,21 @@ QVBoxLayout (ventana)
 7. Volumen y silenciar
 8. Panel desplegable con la lista
 
-## Funciones secundarias (después del MVP, en este orden)
+## Funciones secundarias (desde la v1.1, en este orden)
 
-1. Carátulas (mutagen)
-2. Aleatorio
-3. Listas de reproducción
-4. Avatar animado
+1. Avatar animado
+2. Carátulas (mutagen); por definir cómo conviven con el avatar en la pantalla
+3. Aleatorio
+4. Listas de reproducción
 5. Búsqueda
 6. Mini-reproductor (por definir qué significa, ya que todo el reproductor es mini)
 7. Biblioteca
 8. Ecualizador (lo más difícil: QtMultimedia no lo trae)
 
-## Avatar (etapa 3)
+## Avatar (v1.1)
 
 - Personaje **original** estilo rubber hose (no copiar personajes existentes).
 - Estados: `bailando` (al reproducir: mueve la cabeza, salen notas musicales), `esperando` / `impaciente` (en pausa).
 - Animación cuadro a cuadro en Krita u OpenToonz; secuencias PNG transparentes, ~12 fps.
 - Código: `QLabel` + `QTimer`, cambio de estado conectado a `playbackStateChanged`.
-- Mientras tanto, usar un marcador temporal para no frenar el código.
+- En la v1.0, su hueco lo ocupa la ilustración fija de la pantalla.
