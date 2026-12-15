@@ -14,6 +14,10 @@ analysis = Analysis(
     datas=[
         (str(PACKAGE / "style.qss"), "toon_player"),
         (str(PACKAGE / "assets"), "toon_player/assets"),
+        # Licenses must travel with the app (Qt and FFmpeg are LGPL)
+        (str(ROOT / "LICENSE"), "licenses"),
+        (str(ROOT / "THIRD_PARTY_NOTICES.md"), "licenses"),
+        (str(ROOT / "LICENSES"), "licenses/LICENSES"),
     ],
     excludes=["tkinter"],
 )
