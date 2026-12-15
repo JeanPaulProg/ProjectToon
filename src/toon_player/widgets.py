@@ -41,6 +41,9 @@ ACCENT = QColor("#b5834a")
 CREAM = QColor("#ead9b5")
 LIGHT_CREAM = QColor("#f6ecd2")
 
+# Marks a row of the song list whose file cannot be played
+DAMAGED_ROLE = Qt.ItemDataRole.UserRole + 1
+
 
 def load_svg(name: str) -> QSvgRenderer:
     """Load an image from the assets folder, e.g. 'icons/play.svg'."""
@@ -224,8 +227,10 @@ class SongDelegate(QStyledItemDelegate):
         name_left = 9 + painter.fontMetrics().horizontalAdvance(number) + 12
 
         font.setPixelSize(15)
+        damaged = bool(index.data(DAMAGED_ROLE))
+        font.setStrikeOut(damaged)
         painter.setFont(font)
-        painter.setPen(INK)
+        painter.setPen(WOOD if damaged else INK)
         name_area = plate.adjusted(name_left, 0, -8, 0)
         name = painter.fontMetrics().elidedText(
             index.data(), Qt.TextElideMode.ElideRight, int(name_area.width())

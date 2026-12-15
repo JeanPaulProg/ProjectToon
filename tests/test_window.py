@@ -7,7 +7,7 @@ from PySide6.QtWidgets import QApplication, QFileDialog
 
 from toon_player.app import apply_style
 from toon_player.player import find_audio_files
-from toon_player.widgets import ASSETS, load_svg
+from toon_player.widgets import ASSETS, DAMAGED_ROLE, load_svg
 from toon_player.window import CLOSED_SIZE, OPEN_SIZE, MainWindow
 
 
@@ -180,3 +180,61 @@ def test_unreadable_saved_folder_does_not_stop_the_app(window, tmp_path, monkeyp
     QSettings().setValue("music_folder", str(tmp_path))
 
     assert MainWindow().song_label.text() == "Error al cargar la carpeta"
+
+
+def make_song(path, seconds=60):
+    with wave.open(str(path), "w") as song:
+        song.setnchannels(1)
+        song.setsampwidth(2)
+        song.setframerate(8000)
+        song.writeframes(bytes(2 * 8000 * seconds))
+
+
+def make_damaged_song(path):
+    path.write_text("not audio")
+
+
+def test_good_song_keeps_playing(window, tmp_path, monkeypatch):
+    make_song(tmp_path / "1_good.wav")
+    make_song(tmp_path / "2_good.wav")
+    open_folder(window, tmp_path, monkeypatch)
+    player = window.player
+
+    window.play_button.click()
+
+    assert wait_until(player.is_playing)
+    QTest.qWait(500)
+    assert player.current_index == 0
+    player.media_player.stop()
+
+
+def test_damaged_song_is_skipped_while_listening(window, tmp_path, monkeypatch):
+    make_song(tmp_path / "1_good.wav")
+    make_damaged_song(tmp_path / "2_bad.mp3")
+    make_song(tmp_path / "3_good.wav")
+    open_folder(window, tmp_path, monkeypatch)
+    player = window.player
+    window.play_button.click()
+    assert wait_until(player.is_playing)
+
+    window.next_button.click()
+
+    assert wait_until(lambda: player.current_index == 2 and player.is_playing())
+    assert window.song_list.item(1).data(DAMAGED_ROLE)
+    assert not window.song_list.item(0).data(DAMAGED_ROLE)
+    player.media_player.stop()
+
+
+def test_damaged_first_song_does_not_play_on_load(window, tmp_path, monkeypatch):
+    make_damaged_song(tmp_path / "1_bad.mp3")
+    make_song(tmp_path / "2_good.wav")
+    media_player = window.player.media_player
+
+    open_folder(window, tmp_path, monkeypatch)
+
+    invalid = media_player.MediaStatus.InvalidMedia
+    assert wait_until(lambda: media_player.mediaStatus() == invalid)
+    QTest.qWait(300)
+    assert window.player.current_index == 0
+    assert not window.player.is_playing()
+    assert window.song_label.text() == "No se puede reproducir: 1_bad"

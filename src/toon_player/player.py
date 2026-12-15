@@ -67,6 +67,7 @@ class Player:
         self.media_player.setAudioOutput(self.audio_output)
         self.songs = []
         self.current_index = 0
+        self.should_play = False
         self.media_player.mediaStatusChanged.connect(self._status_media)
 
     def _set_song(self, index: int) -> None:
@@ -76,6 +77,7 @@ class Player:
     def load(self, songs: list[Path]) -> None:
         self.songs = songs
         self.current_index = 0
+        self.should_play = False
 
         if self.songs:
             self._set_song(self.current_index)
@@ -85,8 +87,10 @@ class Player:
     def toggle_play(self) -> None:
         if self.is_playing():
             self.media_player.pause()
+            self.should_play = False
         else:
             self.media_player.play()
+            self.should_play = True
 
     def is_playing(self) -> bool:
         return (
@@ -100,6 +104,7 @@ class Player:
         self.current_index = index
         self._set_song(self.current_index)
         self.media_player.play()
+        self.should_play = True
 
     def next(self) -> None:
         index = next_index(self.current_index, len(self.songs))
@@ -112,7 +117,9 @@ class Player:
             self.play_index(index)
 
     def _status_media(self, status: QMediaPlayer.MediaStatus) -> None:
-        if status == QMediaPlayer.MediaStatus.EndOfMedia:
+        if status == QMediaPlayer.MediaStatus.EndOfMedia or (
+            status == QMediaPlayer.MediaStatus.InvalidMedia and self.should_play
+        ):
             self.next()
 
     def set_volume(self, value: int) -> None:

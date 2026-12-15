@@ -17,6 +17,7 @@ from toon_player.player import (
 )
 from toon_player.widgets import (
     ACCENT,
+    DAMAGED_ROLE,
     WOOD,
     ClickableSlider,
     ElidedLabel,
@@ -155,6 +156,7 @@ class MainWindow(QWidget):
         self.volume_slider.valueChanged.connect(self.player.set_volume)
         self.mute_button.clicked.connect(self.player.toggle_mute)
         self.player.audio_output.mutedChanged.connect(self.update_mute_button)
+        self.player.media_player.errorOccurred.connect(self.mark_damaged_song)
         self.panel_button.toggled.connect(self.toggle_panel)
         self.song_list.itemDoubleClicked.connect(self.play_selected_song)
 
@@ -220,6 +222,14 @@ class MainWindow(QWidget):
     def update_song_label(self, source: QUrl) -> None:
         self.song_label.setText(Path(source.toLocalFile()).stem)
         self.highlight_current_song()
+
+    def mark_damaged_song(self) -> None:
+        item = self.song_list.item(self.player.current_index)
+        if item is None:
+            return
+        item.setData(DAMAGED_ROLE, True)
+        item.setToolTip("No se puede reproducir")
+        self.song_label.setText(f"No se puede reproducir: {item.text()}")
 
     def update_duration(self, duration: int) -> None:
         self.duration_label.setText(format_time(duration))
