@@ -6,6 +6,7 @@ from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QFileDialog
 
 from toon_player.app import apply_style
+from toon_player.player import find_audio_files
 from toon_player.widgets import ASSETS, load_svg
 from toon_player.window import CLOSED_SIZE, OPEN_SIZE, MainWindow
 
@@ -143,3 +144,39 @@ def test_missing_folder_starts_empty_and_is_not_forgotten(window, tmp_path):
 
     assert MainWindow().song_label.text() == "Sin canción"
     assert QSettings().value("music_folder") == missing
+
+
+def make_unreadable(folder, monkeypatch):
+    """Make reading folder fail, as chmod 000 does on Linux (it does not on Windows)."""
+
+    def find_or_fail(path):
+        if path == folder:
+            raise PermissionError(f"cannot read {path}")
+        return find_audio_files(path)
+
+    monkeypatch.setattr("toon_player.window.find_audio_files", find_or_fail)
+
+
+def test_unreadable_folder_keeps_the_saved_folder_and_list(
+    window, tmp_path, monkeypatch
+):
+    music = tmp_path / "music"
+    music.mkdir()
+    (music / "song.mp3").touch()
+    locked = tmp_path / "locked"
+    locked.mkdir()
+    make_unreadable(locked, monkeypatch)
+    open_folder(window, music, monkeypatch)
+
+    open_folder(window, locked, monkeypatch)
+
+    assert window.song_label.text() == "Error al cargar la carpeta"
+    assert window.song_list.count() == 1
+    assert QSettings().value("music_folder") == str(music)
+
+
+def test_unreadable_saved_folder_does_not_stop_the_app(window, tmp_path, monkeypatch):
+    make_unreadable(tmp_path, monkeypatch)
+    QSettings().setValue("music_folder", str(tmp_path))
+
+    assert MainWindow().song_label.text() == "Error al cargar la carpeta"

@@ -166,11 +166,15 @@ class MainWindow(QWidget):
         folder = QFileDialog.getExistingDirectory(self, "Elige una carpeta")
         if not folder:
             return
-        self.settings.setValue("music_folder", folder)
-        self.load_folder(Path(folder))
+        if self.load_folder(Path(folder)):
+            self.settings.setValue("music_folder", folder)
 
-    def load_folder(self, folder: Path) -> None:
-        songs = find_audio_files(folder)
+    def load_folder(self, folder: Path) -> bool:
+        try:
+            songs = find_audio_files(folder)
+        except OSError:
+            self.song_label.setText("Error al cargar la carpeta")
+            return False
         self.song_list.clear()
         for song in songs:
             self.song_list.addItem(song.stem)
@@ -183,6 +187,7 @@ class MainWindow(QWidget):
         count = len(songs)
         self.playlist_count.setText("1 canción" if count == 1 else f"{count} canciones")
         self.set_controls_enabled(bool(songs))
+        return True
 
     def restore_folder(self) -> None:
         saved = self.settings.value("music_folder")
